@@ -94,12 +94,12 @@ typedef struct Enemigo
     float vidaMaxima;
     TipoItem tipoArma;              // reutilizo esto para calcular sus probabilidades, NO PONERLES TIPO ITEM XD
     float danio;                    // cuanto danio hace
-    struct enemigo*sig;
+    struct Enemigo*sig;
 } Enemigo;
 
 typedef struct ListaEnemigo
 {
-    ListaEnemigo*cabeza;
+    Enemigo*cabeza;
     int enemigosVivos;
 } ListaEnemigo;
 

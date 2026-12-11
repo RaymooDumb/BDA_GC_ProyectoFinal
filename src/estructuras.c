@@ -13,8 +13,8 @@ NodoEstados*crearEstado(EstadoJuego estado)
     NodoEstados*nuevo = (NodoEstados*)malloc(sizeof(NodoEstados));
     if(!nuevo)
         return NULL;
-    NodoEstados->estado = estado;
-    NodoEstados->siguiente = NULL;
+    nuevo->estado = estado;
+    nuevo->sig = NULL;
     return nuevo;
 }
 
@@ -33,9 +33,24 @@ EstadoJuego popEstado(PilaEstados*pil)
         return ESTADO_MENU;         // regresa al menu al quedarse sin pila
     NodoEstados*temp = pil->tope;
     EstadoJuego est = temp->estado;
-    pil->tope = temp->siguiente;
+    pil->tope = temp->sig;
     free(temp);
     return est;
+}
+
+EstadoJuego verTope(PilaEstados*pil)
+{
+    if(pil->tope == NULL)
+        return ESTADO_MENU;
+    return pil->tope->estado;
+}
+
+void vaciarPila(PilaEstados*pil)
+{
+    while(pil->tope != NULL)
+    {
+        popEstado(pil);
+    }
 }
 
 // FUNCIONES DE LISTAS INVENTARIO
