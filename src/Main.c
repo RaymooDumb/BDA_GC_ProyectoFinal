@@ -755,6 +755,28 @@ int main(void)
                     dir.x += 1.0f;
                 bool seMueve = (dir.x != 0.0f || dir.z != 0.0f);
 
+                // skip para pelearse con el malote
+                if (IsKeyPressed(KEY_F9))
+                {
+                    for (Enemigo* e = enemigos.cabeza; e != NULL; e = e->sig)
+                    {
+                        if (!e->muerto)
+                            marcarEnemigoMuerto(&enemigos, e);
+                    }
+
+                    inicializarBoss(&jefe, arenaCentro, &cfgMongo);
+                    jefe.pos = (Vector3){ 0.0f, 0.0f, 0.0f };
+                    jefe.animActual = 1;
+                    frameBoss = 0;
+
+                    prepararCinematicaBoss(&cinematica);
+                    tieneEscenaActiva = desencolarCinematica(&cinematica, &escenaActual);
+
+                    distCombate = DIST_MEDIA;
+                    alphaFade = 1.0f;
+                    pushEstado(&estados, ESTADO_CINEMATICA);
+                }
+
                 if(seMueve)
                 {
                     // normalizar vector para que en diagonal no vaya mas rapido
@@ -1133,27 +1155,37 @@ int main(void)
 
                 camara.position = (Vector3){ arenaCentro.x, arenaCentro.y + alturaOjos, arenaCentro.z + mitad };
                 camara.target   = (Vector3){ arenaCentro.x, arenaCentro.y + alturaPechoEnemigo, arenaCentro.z - mitad };
-                if (tieneEscenaActiva)
-                    escenaActual.duracion -= dt;
-                if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) || (tieneEscenaActiva && escenaActual.duracion <= 0.0f))
+
+                // ENTER salta toda la cinematica completitat
+                if (IsKeyPressed(KEY_ENTER))
                 {
-                    tieneEscenaActiva = desencolarCinematica(&cinematica, &escenaActual);
-                    if (!tieneEscenaActiva)
+                    vaciarCola(&cinematica);
+                    tieneEscenaActiva = false;
+                }
+                else if (tieneEscenaActiva)
+                {
+                    escenaActual.duracion -= dt;
+                    if (escenaActual.duracion <= 0.0f)
                     {
-                        peleandoConBoss = true;
-                        if (animBoss > 1)
-                            jefe.animActual = 0;    // espero este sea el de ataque
-                        frameBoss = 0;
-
-                        distCombate = DIST_MEDIA;
-                        faseCombate = TURNO_JUGADOR;
-                        accionesRestantes = maxAccionesTurno;
-                        snprintf(logCombate, sizeof(logCombate), "El ultimo pecador yace frente a ti... Tienes %d acciones.", accionesRestantes);
-
-                        alphaFade = 1.0f;
-                        popEstado(&estados);
-                        pushEstado(&estados, ESTADO_COMBATE);
+                        tieneEscenaActiva = desencolarCinematica(&cinematica, &escenaActual);
                     }
+                }
+
+                if (!tieneEscenaActiva)
+                {
+                    peleandoConBoss = true;
+                    if (animBoss > 1)
+                        jefe.animActual = 0;    // espero este sea el de ataque
+                    frameBoss = 0;
+
+                    distCombate = DIST_MEDIA;
+                    faseCombate = TURNO_JUGADOR;
+                    accionesRestantes = maxAccionesTurno;
+                    snprintf(logCombate, sizeof(logCombate), "El ultimo pecador yace frente a ti... Tienes %d acciones.", accionesRestantes);
+
+                    alphaFade = 1.0f;
+                    popEstado(&estados);
+                    pushEstado(&estados, ESTADO_COMBATE);
                 }
             } break;
 
@@ -1288,7 +1320,7 @@ int main(void)
                 {
                     DrawText(escenaActual.subtitulo, 60, 560, 26, RAYWHITE);
                 }
-                DrawText("[ESPACIO] Siguiente dialogo   |   [ENTER] Saltar cinematica", 620, 665, 20, GOLD);
+                DrawText("[ENTER] Saltar cinematica", 950, 665, 20, GOLD);
             }
             else if (estadoActual == ESTADO_COMBATE && (enemigoEnCombate != NULL || peleandoConBoss))
             {

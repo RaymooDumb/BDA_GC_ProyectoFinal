@@ -1,9 +1,9 @@
 [
     {
         "combate_id": "CMB_001",
-        "fecha": "2026-12-12T14:01:02.000000+00:00",
+        "fecha": "2026-12-12T15:11:21.000000+00:00",
         "jugador_id": "PLY_003",
-        "enemigo_id": "ENM_GUARDIA_01",
+        "enemigo_id": "BOSS_FASE3",
         "ganador": "heroe",
         "turnos": [
             {
@@ -16,18 +16,18 @@
             },
             {
                 "turno": 2,
-                "atacante": "ENM_GUARDIA_01",
+                "atacante": "BOSS_FASE3",
                 "item_usado_id": "WPN_ESPADA_01",
-                "distancia": "lejos",
-                "danio_realizado": 15,
-                "acerto": true
+                "distancia": "medio",
+                "danio_realizado": 0,
+                "acerto": false
             },
             {
                 "turno": 3,
-                "atacante": "ENM_GUARDIA_01",
+                "atacante": "BOSS_FASE3",
                 "item_usado_id": "WPN_ESPADA_01",
-                "distancia": "lejos",
-                "danio_realizado": 15,
+                "distancia": "medio",
+                "danio_realizado": 25,
                 "acerto": true
             },
             {
@@ -40,147 +40,66 @@
             },
             {
                 "turno": 5,
-                "atacante": "PLY_003",
-                "item_usado_id": "WPN_ARCO_01",
-                "distancia": "lejos",
-                "danio_realizado": 20,
-                "acerto": true
+                "atacante": "BOSS_FASE3",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
+                "danio_realizado": 0,
+                "acerto": false
             },
             {
                 "turno": 6,
-                "atacante": "ENM_GUARDIA_01",
+                "atacante": "BOSS_FASE3",
                 "item_usado_id": "WPN_ESPADA_01",
-                "distancia": "lejos",
+                "distancia": "medio",
                 "danio_realizado": 0,
                 "acerto": false
             },
             {
                 "turno": 7,
-                "atacante": "ENM_GUARDIA_01",
+                "atacante": "PLY_003",
+                "item_usado_id": "WPN_ARCO_01",
+                "distancia": "lejos",
+                "danio_realizado": 20,
+                "acerto": true
+            },
+            {
+                "turno": 8,
+                "atacante": "BOSS_FASE3",
                 "item_usado_id": "WPN_ESPADA_01",
-                "distancia": "lejos",
-                "danio_realizado": 15,
-                "acerto": true
-            },
-            {
-                "turno": 8,
-                "atacante": "PLY_003",
-                "item_usado_id": "WPN_ARCO_01",
-                "distancia": "lejos",
-                "danio_realizado": 20,
+                "distancia": "medio",
+                "danio_realizado": 25,
                 "acerto": true
             },
             {
                 "turno": 9,
-                "atacante": "PLY_003",
-                "item_usado_id": "WPN_ARCO_01",
-                "distancia": "lejos",
-                "danio_realizado": 20,
-                "acerto": true
-            }
-        ]
-    },
-    {
-        "combate_id": "CMB_002",
-        "fecha": "2026-12-12T14:01:35.000000+00:00",
-        "jugador_id": "PLY_003",
-        "enemigo_id": "ENM_GUARDIA_03",
-        "ganador": "enemigo",
-        "turnos": [
-            {
-                "turno": 1,
-                "atacante": "PLY_003",
-                "item_usado_id": "WPN_ARCO_01",
-                "distancia": "lejos",
-                "danio_realizado": 20,
-                "acerto": true
-            },
-            {
-                "turno": 2,
-                "atacante": "ENM_GUARDIA_03",
-                "item_usado_id": "WPN_ARCO_01",
-                "distancia": "lejos",
+                "atacante": "BOSS_FASE3",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
                 "danio_realizado": 25,
-                "acerto": true
-            },
-            {
-                "turno": 3,
-                "atacante": "ENM_GUARDIA_03",
-                "item_usado_id": "WPN_ARCO_01",
-                "distancia": "lejos",
-                "danio_realizado": 25,
-                "acerto": true
-            },
-            {
-                "turno": 4,
-                "atacante": "PLY_003",
-                "item_usado_id": "WPN_ARCO_01",
-                "distancia": "lejos",
-                "danio_realizado": 20,
-                "acerto": true
-            },
-            {
-                "turno": 5,
-                "atacante": "PLY_003",
-                "item_usado_id": "WPN_ARCO_01",
-                "distancia": "lejos",
-                "danio_realizado": 20,
-                "acerto": true
-            },
-            {
-                "turno": 6,
-                "atacante": "ENM_GUARDIA_03",
-                "item_usado_id": "WPN_ARCO_01",
-                "distancia": "lejos",
-                "danio_realizado": 25,
-                "acerto": true
-            },
-            {
-                "turno": 7,
-                "atacante": "ENM_GUARDIA_03",
-                "item_usado_id": "WPN_ARCO_01",
-                "distancia": "lejos",
-                "danio_realizado": 25,
-                "acerto": true
-            },
-            {
-                "turno": 8,
-                "atacante": "PLY_003",
-                "item_usado_id": "POT_VIDA_01",
-                "distancia": "lejos",
-                "danio_realizado": 0,
-                "acerto": true
-            },
-            {
-                "turno": 9,
-                "atacante": "PLY_003",
-                "item_usado_id": "POT_VIDA_01",
-                "distancia": "lejos",
-                "danio_realizado": 0,
                 "acerto": true
             },
             {
                 "turno": 10,
-                "atacante": "ENM_GUARDIA_03",
+                "atacante": "PLY_003",
                 "item_usado_id": "WPN_ARCO_01",
                 "distancia": "lejos",
-                "danio_realizado": 25,
-                "acerto": true
+                "danio_realizado": 0,
+                "acerto": false
             },
             {
                 "turno": 11,
-                "atacante": "ENM_GUARDIA_03",
-                "item_usado_id": "WPN_ARCO_01",
-                "distancia": "lejos",
+                "atacante": "BOSS_FASE3",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
                 "danio_realizado": 25,
                 "acerto": true
             },
             {
                 "turno": 12,
-                "atacante": "PLY_003",
-                "item_usado_id": "WPN_ARCO_01",
-                "distancia": "lejos",
-                "danio_realizado": 20,
+                "atacante": "BOSS_FASE3",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
+                "danio_realizado": 25,
                 "acerto": true
             },
             {
@@ -193,18 +112,26 @@
             },
             {
                 "turno": 14,
-                "atacante": "ENM_GUARDIA_03",
-                "item_usado_id": "WPN_ARCO_01",
-                "distancia": "lejos",
+                "atacante": "BOSS_FASE3",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
                 "danio_realizado": 25,
                 "acerto": true
             },
             {
                 "turno": 15,
-                "atacante": "ENM_GUARDIA_03",
+                "atacante": "BOSS_FASE3",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
+                "danio_realizado": 25,
+                "acerto": true
+            },
+            {
+                "turno": 16,
+                "atacante": "PLY_003",
                 "item_usado_id": "WPN_ARCO_01",
                 "distancia": "lejos",
-                "danio_realizado": 25,
+                "danio_realizado": 20,
                 "acerto": true
             }
         ]
