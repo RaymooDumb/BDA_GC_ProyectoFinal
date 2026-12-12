@@ -1,7 +1,21 @@
 #include "raylib.h"
+#include "raymath.h"
 #include "estructuras.h"
 #include <stdio.h>
 #include <math.h>
+
+bool hayPared(Model mapa, Vector3 pos, Vector3 dir, float radio)    // esta funcion solo sirve para colisiones con el mapa mundo
+{
+    Vector3 origen = { pos.x, pos.y + 0.3f, pos.z };
+    Ray rayo = { origen, Vector3Normalize(dir) };
+    for (int i = 0; i < mapa.meshCount; i++)
+    {
+        RayCollision col = GetRayCollisionMesh(rayo, mapa.meshes[i], mapa.transform);
+        if (col.hit && col.distance <= radio)
+            return true;
+    }
+    return false;
+}
 
 int main(void)
 {
@@ -25,9 +39,12 @@ int main(void)
     iniListaEnemigo(&enemigos);
 
     // cargar recursos (los que hay hasta ahora)
-    int animCount = 0;
+    int animCab = 0;
+    int animBoss = 0;
     Model caballero = LoadModel("../assets/models/caballero.glb");
-    ModelAnimation*animsCaballero = LoadModelAnimations("../assets/models/caballero.glb", &animCount);
+    ModelAnimation*animsCaballero = LoadModelAnimations("../assets/models/caballero.glb", &animCab);
+    Model boss = LoadModel("../assets/models/boss.glb");
+    ModelAnimation*animsBoss = LoadModelAnimations("../assets/models/boss.glb", &animBoss);
     Model mapa = LoadModel("../assets/models/mapa.glb");
 
     // los minions
@@ -81,7 +98,8 @@ int main(void)
     // para aplicarle el shader a todos los modelos
     for (int i = 0; i < caballero.materialCount; i++)
         caballero.materials[i].shader = shaderLuz;
-
+    for (int i = 0; i < boss.materialCount; i++)
+        boss.materials[i].shader = shaderLuz;
     for (int i = 0; i < mapa.materialCount; i++)
         mapa.materials[i].shader = shaderLuz;
 
@@ -89,7 +107,7 @@ int main(void)
     Vector3 posJugador = {0.0f, 0.0f, 0.0f};
     float rotJugador = 0.0f;
     float velJugador = 2.0f;
-    int animJugador = 0;                // 0 Idle, 1 Caminar
+    int animJugador = 0;
     int frameJugador = 0;
     float timerAnim = 0.0f;
 
@@ -144,24 +162,37 @@ int main(void)
                     dir.x /= longitud;
                     dir.z /= longitud;
 
-                    posJugador.x += dir.x * velJugador * dt;
-                    posJugador.z += dir.z * velJugador * dt;
+                    float radioColision = 0.45f;    // que tan gordo esta el prota
 
+                    // intenta mover en equis
+                    if (dir.x != 0.0f)
+                    {
+                        Vector3 dirX = { (dir.x > 0.0f) ? 1.0f : -1.0f, 0.0f, 0.0f };
+                        if (!hayPared(mapa, posJugador, dirX, radioColision))
+                            posJugador.x += dir.x * velJugador * dt;
+                    }
+                    // y ahora en seta
+                    if (dir.z != 0.0f)
+                    {
+                        Vector3 dirZ = { 0.0f, 0.0f, (dir.z > 0.0f) ? 1.0f : -1.0f };
+                        if (!hayPared(mapa, posJugador, dirZ, radioColision))
+                            posJugador.z += dir.z * velJugador * dt;
+                    }
                     // para que vea a donde va y no se caiga
                     rotJugador = atan2f(dir.x, dir.z) * RAD2DEG;
 
-                    animJugador = 1;    // caminar
+                    animJugador = 3;    // caminar
                 }
                 else
                 {
-                    animJugador = 0;    // idle
+                    animJugador = 2;    // idle
                 }
 
-                // actualizar a 24 fps
-                if(animsCaballero != NULL && animCount > 0)
+                // pensaba que esto hacia algo distinto, solo sirve para dejar correr bien la animacion por ahora
+                if(animsCaballero != NULL && animCab > 0)
                 {
                     timerAnim += dt;
-                    if(timerAnim >= 0.04167f)
+                    if(timerAnim >= 0)
                     {
                         timerAnim = 0.0f;
                         frameJugador = (frameJugador + 1) % animsCaballero[animJugador].keyframeCount;
@@ -190,6 +221,7 @@ int main(void)
             default:
                 break;
         }
+
         // aqui se dibuja todoooooooooo
         
         BeginDrawing();
@@ -205,7 +237,7 @@ int main(void)
         {
             BeginMode3D(camara);
                 DrawModel(mapa, (Vector3){ 0.0f, 0.0f, 0.0f }, 1.0f, WHITE);    // dibujo mapita
-                if(animsCaballero != NULL && animCount > 0)                     // dibujo jugadorsito, comprobando si las animaciones fueron bien cargadas
+                if(animsCaballero != NULL && animCab > 0)                     // dibujo jugadorsito, comprobando si las animaciones fueron bien cargadas
                     UpdateModelAnimation(caballero, animsCaballero[animJugador], frameJugador);
                 DrawModelEx(caballero, posJugador, (Vector3){ 0.0f, 1.0f, 0.0f }, rotJugador, (Vector3){ 1.0f, 1.0f, 1.0f }, WHITE);
             EndMode3D();
@@ -225,9 +257,12 @@ int main(void)
     vaciarListaItem(&inventario);
     vaciarCola(&cinematica);
     vaciarListaEnemigo(&enemigos);
-    UnloadModelAnimations(animsCaballero, animCount);
+    UnloadModelAnimations(animsCaballero, animCab);
+    UnloadModelAnimations(animsBoss, animBoss);
     UnloadModel(caballero);
     UnloadModel(mapa);
+    UnloadModel(boss);
+    UnloadShader(shaderLuz);
     CloseWindow();
     return 0;
 }
