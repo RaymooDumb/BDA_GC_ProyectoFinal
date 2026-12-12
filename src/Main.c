@@ -139,6 +139,7 @@ typedef struct
     float bossDanio;
     bool tieneProbBoss;
     int bossProbArma[3];
+    int nivel;
 } ConfigInicialMongo;
 
 static RegistroCombate historialCombates[MAX_COMBATES_SESION];
@@ -251,11 +252,12 @@ bool cargarEstadoInicialJSON(ConfigInicialMongo*cfg)
 {
     strcpy(cfg->jugadorId, "PLY_001");
     strcpy(cfg->alias, "");
+    cfg->nivel = 1;
     cfg->hpMax = 100.0f;
     strcpy(cfg->armaId, "WPN_ESPADA_01");
     strcpy(cfg->armaNombre, "Espada Corta");
     cfg->armaTipo = ITEM_ARMA_CORTA;
-    cfg->armaDanio = 15.0f;
+    cfg->armaDanio = 30.0f;
     cfg->tieneProbArma = false;
     cfg->probArma[0] = 90;
     cfg->probArma[1] = 50;
@@ -296,6 +298,7 @@ bool cargarEstadoInicialJSON(ConfigInicialMongo*cfg)
     extraerStringJSON(buffer, "jugador_id", cfg->jugadorId, sizeof(cfg->jugadorId));
     if (!extraerStringJSON(buffer, "jugador", cfg->alias, sizeof(cfg->alias)))
         extraerStringJSON(buffer, "alias", cfg->alias, sizeof(cfg->alias));
+    cfg->nivel = (int)extraerFloatJSON(buffer, "nivel", 1.0f);
     cfg->hpMax = extraerFloatJSON(buffer, "hp_max", 100.0f);
 
     // arma equipada del jugador
@@ -723,7 +726,7 @@ int main(void)
                 {
                     if (aliasLen == 0)
                     {
-                        strcpy(cfgMongo.alias, "Penitente");
+                        strcpy(cfgMongo.alias, "Pecador");
                         aliasLen = (int)strlen(cfgMongo.alias);
                     }
                     reiniciarPartida(&inventario, &armaEquipada, &enemigos, &posJugador, &rotJugador, &hpJugador, &hpMaxJugador, &cfgMongo);
@@ -1199,12 +1202,18 @@ int main(void)
 
         if(estadoActual == ESTADO_MENU)
         {
-            DrawText("LA NOCHE DE LA PENITENCIA", 350, 200, 40, RAYWHITE);
-            DrawText("Ingresa tu alias:", 530, 285, 22, GOLD);
-            DrawRectangle(440, 320, 400, 48, DARKGRAY);
-            DrawRectangleLines(440, 320, 400, 48, GOLD);
-            DrawText(TextFormat("%s_", cfgMongo.alias), 455, 332, 24, RAYWHITE);
-            DrawText("Presiona ENTER para comenzar", 450, 400, 24, LIGHTGRAY);
+            DrawText("LA NOCHE DE LA PENITENCIA", 350, 175, 40, RAYWHITE);
+            DrawText("Alias del pecador:", 515, 250, 22, GOLD);
+            DrawRectangle(440, 285, 400, 48, DARKGRAY);
+            DrawRectangleLines(440, 285, 400, 48, GOLD);
+            DrawText(TextFormat("%s_", cfgMongo.alias), 455, 297, 24, RAYWHITE);
+
+            DrawText(TextFormat("ID: %s   |   Nivel: %d   |   HP Max: %.0f",
+                     cfgMongo.jugadorId, cfgMongo.nivel, cfgMongo.hpMax), 435, 350, 19, LIGHTGRAY);
+            DrawText(TextFormat("Arma inicial: %s (Danio: %.0f)",
+                     cfgMongo.armaNombre, cfgMongo.armaDanio), 460, 378, 19, GREEN);
+
+            DrawText("Presiona ENTER para comenzar", 455, 435, 22, RAYWHITE);
             DrawText("Controles: WASD / Flechas para moverte | P para pausar", 360, 620, 20, GRAY);
         }
         else if(estadoActual == ESTADO_JUEGO || estadoActual == ESTADO_PAUSA || estadoActual == ESTADO_COMBATE || estadoActual == ESTADO_CINEMATICA)
