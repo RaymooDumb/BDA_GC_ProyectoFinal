@@ -1,0 +1,109 @@
+[
+    {
+        "combate_id": "CMB_001",
+        "fecha": "2026-12-12T13:36:27.162761+00:00",
+        "jugador_id": "PLY_001",
+        "enemigo_id": "ENM_GUARDIA_01",
+        "ganador": "heroe",
+        "turnos": [
+            {
+                "turno": 1,
+                "atacante": "PLY_001",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
+                "danio_realizado": 32,
+                "acerto": true
+            },
+            {
+                "turno": 2,
+                "atacante": "ENM_GUARDIA_01",
+                "item_usado_id": "WPN_CUCHILLO_01",
+                "distancia": "cerca",
+                "danio_realizado": 15,
+                "acerto": true
+            },
+            {
+                "turno": 3,
+                "atacante": "PLY_001",
+                "item_usado_id": "POT_VIDA_01",
+                "distancia": "cerca",
+                "danio_realizado": 0,
+                "acerto": true
+            },
+            {
+                "turno": 4,
+                "atacante": "PLY_001",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "cerca",
+                "danio_realizado": 48,
+                "acerto": true
+            }
+        ]
+    },
+    {
+        "combate_id": "CMB_002",
+        "fecha": "2026-12-12T13:36:27.162780+00:00",
+        "jugador_id": "PLY_001",
+        "enemigo_id": "ENM_GUARDIA_01",
+        "ganador": "heroe",
+        "turnos": [
+            {
+                "turno": 1,
+                "atacante": "PLY_001",
+                "item_usado_id": "WPN_ARCO_01",
+                "distancia": "lejos",
+                "danio_realizado": 40,
+                "acerto": true
+            },
+            {
+                "turno": 2,
+                "atacante": "ENM_GUARDIA_01",
+                "item_usado_id": "WPN_CUCHILLO_01",
+                "distancia": "lejos",
+                "danio_realizado": 0,
+                "acerto": false
+            },
+            {
+                "turno": 3,
+                "atacante": "PLY_001",
+                "item_usado_id": "WPN_ARCO_01",
+                "distancia": "medio",
+                "danio_realizado": 40,
+                "acerto": true
+            }
+        ]
+    },
+    {
+        "combate_id": "CMB_003",
+        "fecha": "2026-12-12T13:36:27.162785+00:00",
+        "jugador_id": "PLY_001",
+        "enemigo_id": "BOSS_FASE3",
+        "ganador": "enemigo",
+        "turnos": [
+            {
+                "turno": 1,
+                "atacante": "PLY_001",
+                "item_usado_id": "WPN_CUCHILLO_01",
+                "distancia": "cerca",
+                "danio_realizado": 22,
+                "acerto": true
+            },
+            {
+                "turno": 2,
+                "atacante": "BOSS_FASE3",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "cerca",
+                "danio_realizado": 65,
+                "acerto": true
+            },
+            {
+                "turno": 3,
+                "atacante": "BOSS_FASE3",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "cerca",
+                "danio_realizado": 75,
+                "acerto": true
+            }
+        ]
+    }
+]
