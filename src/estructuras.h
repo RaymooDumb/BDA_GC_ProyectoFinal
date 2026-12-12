@@ -14,6 +14,7 @@ typedef enum
     ESTADO_MENU,
     ESTADO_CINEMATICA,
     ESTADO_JUEGO,
+    ESTADO_COMBATE,
     ESTADO_PAUSA,
     ESTADO_VICTORIA,
     ESTADO_DERROTA
@@ -22,12 +23,12 @@ typedef enum
 typedef struct NodoEstados 
 {
     EstadoJuego estado;
-    struct NodoEstados*sig;
+    struct NodoEstados* sig;
 } NodoEstados;
 
 typedef struct PilaEstados
 {
-    NodoEstados*tope;
+    NodoEstados* tope;
 } PilaEstados;
 
 //
@@ -48,8 +49,7 @@ typedef struct NodoItem
     char nombre[64];
     TipoItem tipo;
     float valorEfecto;          // dependiendo del tipo dice cuanto cura o danio hace el arma
-    //float probGolpe;            // la probabilidad de golpe, alterada por tipo de arma en relacion al estado actual de la pelea   // lo voy a hardcodear XDDDD
-    struct NodoItem*sig;
+    struct NodoItem* sig;
 } NodoItem;
 
 typedef struct ListaItem
@@ -68,13 +68,13 @@ typedef struct NodoCinematica
     float duracion;
     Vector3 camPos;             // donde esta
     Vector3 camTarget;          // a donde ve
-    struct NodoCinematica*sig;
+    struct NodoCinematica* sig;
 } NodoCinematica;
 
 typedef struct ColaCinematica
 {
-    NodoCinematica*frente;
-    NodoCinematica*final;
+    NodoCinematica* frente;
+    NodoCinematica* final;
 } ColaCinematica;
 
 //
@@ -84,22 +84,21 @@ typedef struct ColaCinematica
 typedef struct Enemigo 
 {
     int enemigoID;
-    Model modeloCuerpo;             // modelo 3D .glb
-    ModelAnimation*animaciones;
     int animActual;
     int frameActual;
     Vector3 pos;
     float rotY;
     float vidaActual;
     float vidaMaxima;
-    TipoItem tipoArma;              // reutilizo esto para calcular sus probabilidades, NO PONERLES TIPO ITEM XD
-    float danio;                    // cuanto danio hace
-    struct Enemigo*sig;
+    TipoItem tipoArma;          // reutilizo esto para calcular sus probabilidades, NO PONERLES ITEM_POCION XD
+    float danio;                // cuanto danio hace
+    bool muerto;
+    struct Enemigo* sig;
 } Enemigo;
 
 typedef struct ListaEnemigo
 {
-    Enemigo*cabeza;
+    Enemigo* cabeza;
     int enemigosVivos;
 } ListaEnemigo;
 
@@ -109,48 +108,48 @@ typedef struct ListaEnemigo
 
 typedef struct Boss
 {
-    Model modeloBoss;               // modelo 3D .glb
-    ModelAnimation*animaciones;
-    Texture2D expresiones[4];       // no se si se necesite esto considerando
     int animActual;
     int frameActual;
     Vector3 pos;
     float rotY;
     float vidaActual;
     float vidaMaxima;
-    TipoItem tipoArma;              // reutilizo esto para calcular sus probabilidades, NO PONERLES TIPO ITEM XD
-    float danio;                    // cuanto danio hace
+    TipoItem tipoArma;          // reutilizo esto para calcular sus probabilidades, NO PONERLES ITEM_POCION XD
+    float danio;                // cuanto danio hace
+    bool activo;
+    bool muerto;
 } Boss;
 
 // protopila
-void iniPila(PilaEstados*pil);
-NodoEstados*crearEstado(EstadoJuego estado);
-void pushEstado(PilaEstados*pil, EstadoJuego estado);
-EstadoJuego popEstado(PilaEstados*pil);
-EstadoJuego verTope(PilaEstados*pil);
-void vaciarPila(PilaEstados*pil);
+void iniPila(PilaEstados* pil);
+NodoEstados* crearEstado(EstadoJuego estado);
+void pushEstado(PilaEstados* pil, EstadoJuego estado);
+EstadoJuego popEstado(PilaEstados* pil);
+EstadoJuego verTope(PilaEstados* pil);
+void vaciarPila(PilaEstados* pil);
 
 // protoinv
-void iniListaItem(ListaItem*lis);
-NodoItem*crearItem(int id, const char*nombre, TipoItem tipo, float valorEfecto);
-void insertarItem(ListaItem*lis, int id, const char*nombre, TipoItem tipo, float valorEfecto);
-NodoItem*buscarItem(ListaItem*lis, int id);
-bool eliminarItem(ListaItem*lis, int id);
-void vaciarListaItem(ListaItem*lis);
+void iniListaItem(ListaItem* lis);
+NodoItem* crearItem(int id, const char* nombre, TipoItem tipo, float valorEfecto);
+void insertarItem(ListaItem* lis, int id, const char* nombre, TipoItem tipo, float valorEfecto);
+NodoItem* buscarItem(ListaItem* lis, int id);
+bool eliminarItem(ListaItem* lis, int id);
+void vaciarListaItem(ListaItem* lis);
 
 // protocine
-void iniCola(ColaCinematica*col);
-NodoCinematica*crearNodoCinematica(const char*subtitulo, float duracion, Vector3 camPos, Vector3 camTarget);
-void encolarCinematica(ColaCinematica*col, const char*subtitulo, float duracion, Vector3 camPos, Vector3 camTarget);
-bool desencolarCinematica(ColaCinematica*col, NodoCinematica*destino);
-void vaciarCola(ColaCinematica*col);
+void iniCola(ColaCinematica* col);
+NodoCinematica* crearNodoCinematica(const char* subtitulo, float duracion, Vector3 camPos, Vector3 camTarget);
+void encolarCinematica(ColaCinematica* col, const char* subtitulo, float duracion, Vector3 camPos, Vector3 camTarget);
+bool desencolarCinematica(ColaCinematica* col, NodoCinematica* destino);
+void vaciarCola(ColaCinematica* col);
 
 // protoenem
-void iniListaEnemigo(ListaEnemigo*lis);
-Enemigo*crearEnemigo(int id, Model modelo, ModelAnimation*anims, Vector3 pos, float rotY, float vidaMax, TipoItem arma, float danio);
-void insertarEnemigo(ListaEnemigo*lis, Enemigo*nuevo);
-Enemigo*buscarEnemigo(ListaEnemigo*lis, int id);
-bool eliminarEnemigo(ListaEnemigo*lis, int id);
-void vaciarListaEnemigo(ListaEnemigo*lis);
+void iniListaEnemigo(ListaEnemigo* lis);
+Enemigo* crearEnemigo(int id, Vector3 pos, float rotY, float vidaMax, TipoItem arma, float danio);
+void insertarEnemigo(ListaEnemigo* lis, Enemigo* nuevo);
+Enemigo* buscarEnemigo(ListaEnemigo* lis, int id);
+void marcarEnemigoMuerto(ListaEnemigo* lis, Enemigo* enemigo);
+bool eliminarEnemigo(ListaEnemigo* lis, int id);
+void vaciarListaEnemigo(ListaEnemigo* lis);
 
 #endif

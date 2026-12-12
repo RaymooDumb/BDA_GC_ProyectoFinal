@@ -3,14 +3,14 @@
 
 // FUNCIONES DE PILA
 
-void iniPila(PilaEstados*pil)
+void iniPila(PilaEstados* pil)
 {
     pil->tope = NULL;
 }
 
-NodoEstados*crearEstado(EstadoJuego estado)
+NodoEstados* crearEstado(EstadoJuego estado)
 {
-    NodoEstados*nuevo = (NodoEstados*)malloc(sizeof(NodoEstados));
+    NodoEstados* nuevo = (NodoEstados*)malloc(sizeof(NodoEstados));
     if(!nuevo)
         return NULL;
     nuevo->estado = estado;
@@ -18,34 +18,34 @@ NodoEstados*crearEstado(EstadoJuego estado)
     return nuevo;
 }
 
-void pushEstado(PilaEstados*pil, EstadoJuego estado)
+void pushEstado(PilaEstados* pil, EstadoJuego estado)
 {
-    NodoEstados*nuevo = crearEstado(estado);
+    NodoEstados* nuevo = crearEstado(estado);
     if(!nuevo)
         return;
     nuevo->sig = pil->tope;
     pil->tope = nuevo;
 }
 
-EstadoJuego popEstado(PilaEstados*pil)
+EstadoJuego popEstado(PilaEstados* pil)
 {
     if(pil->tope == NULL) 
         return ESTADO_MENU;         // regresa al menu al quedarse sin pila
-    NodoEstados*temp = pil->tope;
+    NodoEstados* temp = pil->tope;
     EstadoJuego est = temp->estado;
     pil->tope = temp->sig;
     free(temp);
     return est;
 }
 
-EstadoJuego verTope(PilaEstados*pil)
+EstadoJuego verTope(PilaEstados* pil)
 {
     if(pil->tope == NULL)
         return ESTADO_MENU;
     return pil->tope->estado;
 }
 
-void vaciarPila(PilaEstados*pil)
+void vaciarPila(PilaEstados* pil)
 {
     while(pil->tope != NULL)
     {
@@ -55,15 +55,15 @@ void vaciarPila(PilaEstados*pil)
 
 // FUNCIONES DE LISTAS INVENTARIO
 
-void iniListaItem(ListaItem*lis)
+void iniListaItem(ListaItem* lis)
 {
     lis->cabeza = NULL;
     lis->cantidad = 0;
 }
 
-NodoItem*crearItem(int id, const char*nombre, TipoItem tipo, float valorEfecto)
+NodoItem* crearItem(int id, const char* nombre, TipoItem tipo, float valorEfecto)
 {
-    NodoItem*nuevo = (NodoItem*)malloc(sizeof(NodoItem));
+    NodoItem* nuevo = (NodoItem*)malloc(sizeof(NodoItem));
     if(!nuevo)
         return NULL;
     nuevo->id = id;
@@ -75,9 +75,9 @@ NodoItem*crearItem(int id, const char*nombre, TipoItem tipo, float valorEfecto)
     return nuevo;
 }
 
-void insertarItem(ListaItem*lis, int id, const char*nombre, TipoItem tipo, float valorEfecto)
+void insertarItem(ListaItem* lis, int id, const char* nombre, TipoItem tipo, float valorEfecto)
 {
-    NodoItem*nuevo = crearItem(id, nombre, tipo, valorEfecto);
+    NodoItem* nuevo = crearItem(id, nombre, tipo, valorEfecto);
     if(!nuevo)
         return;
     nuevo->sig = lis->cabeza;
@@ -85,9 +85,9 @@ void insertarItem(ListaItem*lis, int id, const char*nombre, TipoItem tipo, float
     lis->cantidad++;
 }
 
-NodoItem*buscarItem(ListaItem*lis, int id)
+NodoItem* buscarItem(ListaItem* lis, int id)
 {
-    NodoItem*actual = lis->cabeza;
+    NodoItem* actual = lis->cabeza;
     while(actual != NULL)
     {
         if(actual->id == id)
@@ -97,13 +97,13 @@ NodoItem*buscarItem(ListaItem*lis, int id)
     return NULL;
 }
 
-bool eliminarItem(ListaItem*lis, int id)
+bool eliminarItem(ListaItem* lis, int id)
 {
     if(lis->cabeza == NULL)
         return false;
 
-    NodoItem*actual = lis->cabeza;
-    NodoItem*anterior = NULL;
+    NodoItem* actual = lis->cabeza;
+    NodoItem* anterior = NULL;
 
     while(actual != NULL && actual->id != id)
     {
@@ -124,10 +124,10 @@ bool eliminarItem(ListaItem*lis, int id)
     return true;
 }
 
-void vaciarListaItem(ListaItem*lis)
+void vaciarListaItem(ListaItem* lis)
 {
-    NodoItem*actual = lis->cabeza;
-    NodoItem*temp = NULL;
+    NodoItem* actual = lis->cabeza;
+    NodoItem* temp = NULL;
 
     while(actual != NULL)
     {
@@ -141,15 +141,15 @@ void vaciarListaItem(ListaItem*lis)
 
 // FUNCIONES DE COLA (SUBTITULOS / CINEMATICA)
 
-void iniCola(ColaCinematica*col)
+void iniCola(ColaCinematica* col)
 {
     col->frente = NULL;
     col->final = NULL;
 }
 
-NodoCinematica*crearNodoCinematica(const char*subtitulo, float duracion, Vector3 camPos, Vector3 camTarget)
+NodoCinematica* crearNodoCinematica(const char* subtitulo, float duracion, Vector3 camPos, Vector3 camTarget)
 {
-    NodoCinematica*nuevo = (NodoCinematica*)malloc(sizeof(NodoCinematica));
+    NodoCinematica* nuevo = (NodoCinematica*)malloc(sizeof(NodoCinematica));
     if(!nuevo)
         return NULL;
     strncpy(nuevo->subtitulo, subtitulo, 255);
@@ -161,9 +161,9 @@ NodoCinematica*crearNodoCinematica(const char*subtitulo, float duracion, Vector3
     return nuevo;
 }
 
-void encolarCinematica(ColaCinematica*col, const char*subtitulo, float duracion, Vector3 camPos, Vector3 camTarget)
+void encolarCinematica(ColaCinematica* col, const char* subtitulo, float duracion, Vector3 camPos, Vector3 camTarget)
 {
-    NodoCinematica*nuevo = crearNodoCinematica(subtitulo, duracion, camPos, camTarget);
+    NodoCinematica* nuevo = crearNodoCinematica(subtitulo, duracion, camPos, camTarget);
     if(!nuevo)
         return;
 
@@ -179,12 +179,12 @@ void encolarCinematica(ColaCinematica*col, const char*subtitulo, float duracion,
     }
 }
 
-bool desencolarCinematica(ColaCinematica*col, NodoCinematica*destino)
+bool desencolarCinematica(ColaCinematica* col, NodoCinematica* destino)
 {
     if(col->frente == NULL)
         return false;
 
-    NodoCinematica*temp = col->frente;
+    NodoCinematica* temp = col->frente;
     
     if(destino != NULL)
     {
@@ -200,7 +200,7 @@ bool desencolarCinematica(ColaCinematica*col, NodoCinematica*destino)
     return true;
 }
 
-void vaciarCola(ColaCinematica*col)
+void vaciarCola(ColaCinematica* col)
 {
     while(col->frente != NULL)
     {
@@ -210,21 +210,19 @@ void vaciarCola(ColaCinematica*col)
 
 // FUNCIONES DE LISTA ENEMIGOS
 
-void iniListaEnemigo(ListaEnemigo*lis)
+void iniListaEnemigo(ListaEnemigo* lis)
 {
     lis->cabeza = NULL;
     lis->enemigosVivos = 0;
 }
 
-Enemigo*crearEnemigo(int id, Model modelo, ModelAnimation*anims, Vector3 pos, float rotY, float vidaMax, TipoItem arma, float danio)
+Enemigo* crearEnemigo(int id, Vector3 pos, float rotY, float vidaMax, TipoItem arma, float danio)
 {
-    Enemigo*nuevo = (Enemigo*)malloc(sizeof(Enemigo));
+    Enemigo* nuevo = (Enemigo*)malloc(sizeof(Enemigo));
     if(!nuevo)
         return NULL;
 
     nuevo->enemigoID = id;
-    nuevo->modeloCuerpo = modelo;
-    nuevo->animaciones = anims;
     nuevo->animActual = 0;
     nuevo->frameActual = 0;
     nuevo->pos = pos;
@@ -233,24 +231,26 @@ Enemigo*crearEnemigo(int id, Model modelo, ModelAnimation*anims, Vector3 pos, fl
     nuevo->vidaMaxima = vidaMax;
     nuevo->tipoArma = arma;
     nuevo->danio = danio;
+    nuevo->muerto = false;
     nuevo->sig = NULL;
 
     return nuevo;
 }
 
-void insertarEnemigo(ListaEnemigo*lis, Enemigo*nuevo)
+void insertarEnemigo(ListaEnemigo* lis, Enemigo* nuevo)
 {
     if(!nuevo)
         return;
 
     nuevo->sig = lis->cabeza;
     lis->cabeza = nuevo;
-    lis->enemigosVivos++;
+    if(!nuevo->muerto)
+        lis->enemigosVivos++;
 }
 
-Enemigo*buscarEnemigo(ListaEnemigo*lis, int id)
+Enemigo* buscarEnemigo(ListaEnemigo* lis, int id)
 {
-    Enemigo*actual = lis->cabeza;
+    Enemigo* actual = lis->cabeza;
     while(actual != NULL)
     {
         if(actual->enemigoID == id)
@@ -260,38 +260,45 @@ Enemigo*buscarEnemigo(ListaEnemigo*lis, int id)
     return NULL;
 }
 
-bool eliminarEnemigo(ListaEnemigo*lis, int id)
+void marcarEnemigoMuerto(ListaEnemigo* lis, Enemigo* enemigo)
+{
+    if(!enemigo || enemigo->muerto)
+        return;
+
+    enemigo->vidaActual = 0.0f;
+    enemigo->muerto = true;
+    if(lis && lis->enemigosVivos > 0)
+        lis->enemigosVivos--;
+}
+
+bool eliminarEnemigo(ListaEnemigo* lis, int id)
 {
     if(lis->cabeza == NULL)
         return false;
 
-    Enemigo*actual = lis->cabeza;
-    Enemigo*anterior = NULL;
-
+    Enemigo* actual = lis->cabeza;
+    Enemigo* anterior = NULL;
     while(actual != NULL && actual->enemigoID != id)
     {
         anterior = actual;
         actual = actual->sig;
     }
-
     if(actual == NULL)
         return false;
-
     if(anterior == NULL)
         lis->cabeza = actual->sig;
     else
         anterior->sig = actual->sig;
-
+    if(!actual->muerto && lis->enemigosVivos > 0)
+        lis->enemigosVivos--;
     free(actual);
-    lis->enemigosVivos--;
     return true;
 }
 
-void vaciarListaEnemigo(ListaEnemigo*lis)
+void vaciarListaEnemigo(ListaEnemigo* lis)
 {
-    Enemigo*actual = lis->cabeza;
-    Enemigo*temp = NULL;
-
+    Enemigo* actual = lis->cabeza;
+    Enemigo* temp = NULL;
     while(actual != NULL)
     {
         temp = actual;
