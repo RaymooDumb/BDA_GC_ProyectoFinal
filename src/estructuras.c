@@ -264,9 +264,10 @@ void marcarEnemigoMuerto(ListaEnemigo* lis, Enemigo* enemigo)
 {
     if(!enemigo || enemigo->muerto)
         return;
-
     enemigo->vidaActual = 0.0f;
     enemigo->muerto = true;
+    enemigo->animActual = 1;
+    enemigo->frameActual = 0;
     if(lis && lis->enemigosVivos > 0)
         lis->enemigosVivos--;
 }
