@@ -147,7 +147,7 @@ void iniCola(ColaCinematica* col)
     col->final = NULL;
 }
 
-NodoCinematica* crearNodoCinematica(const char* subtitulo, float duracion, Vector3 camPos, Vector3 camTarget)
+NodoCinematica* crearNodoCinematica(const char* subtitulo, float duracion)
 {
     NodoCinematica* nuevo = (NodoCinematica*)malloc(sizeof(NodoCinematica));
     if(!nuevo)
@@ -155,15 +155,13 @@ NodoCinematica* crearNodoCinematica(const char* subtitulo, float duracion, Vecto
     strncpy(nuevo->subtitulo, subtitulo, 255);
     nuevo->subtitulo[255] = '\0';
     nuevo->duracion = duracion;
-    nuevo->camPos = camPos;
-    nuevo->camTarget = camTarget;
     nuevo->sig = NULL;
     return nuevo;
 }
 
-void encolarCinematica(ColaCinematica* col, const char* subtitulo, float duracion, Vector3 camPos, Vector3 camTarget)
+void encolarCinematica(ColaCinematica* col, const char* subtitulo, float duracion)
 {
-    NodoCinematica* nuevo = crearNodoCinematica(subtitulo, duracion, camPos, camTarget);
+    NodoCinematica* nuevo = crearNodoCinematica(subtitulo, duracion);
     if(!nuevo)
         return;
 

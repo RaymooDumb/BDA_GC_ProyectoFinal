@@ -66,8 +66,6 @@ typedef struct NodoCinematica
 {
     char subtitulo[256];
     float duracion;
-    Vector3 camPos;             // donde esta
-    Vector3 camTarget;          // a donde ve
     struct NodoCinematica* sig;
 } NodoCinematica;
 
@@ -138,8 +136,8 @@ void vaciarListaItem(ListaItem* lis);
 
 // protocine
 void iniCola(ColaCinematica* col);
-NodoCinematica* crearNodoCinematica(const char* subtitulo, float duracion, Vector3 camPos, Vector3 camTarget);
-void encolarCinematica(ColaCinematica* col, const char* subtitulo, float duracion, Vector3 camPos, Vector3 camTarget);
+NodoCinematica* crearNodoCinematica(const char* subtitulo, float duracion);
+void encolarCinematica(ColaCinematica* col, const char* subtitulo, float duracion);
 bool desencolarCinematica(ColaCinematica* col, NodoCinematica* destino);
 void vaciarCola(ColaCinematica* col);
 

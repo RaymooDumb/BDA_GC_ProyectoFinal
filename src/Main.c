@@ -147,7 +147,17 @@ void prepararCinematicaBoss(ColaCinematica*cola)
 {
     vaciarCola(cola);
     iniCola(cola);
-    encolar(cola, "Un silencio sepulcral cae sobre el patio...", 0);
+    encolarCinematica(cola, "Cuando el ultimo de los pecadores presentes cae alguien llega al lugar...", 5.0f);
+    encolarCinematica(cola, "PECADOR: ...", 2.5f);
+    encolarCinematica(cola, "PECADOR: ...asi que tu eres el ultimo?", 2.5f);
+    encolarCinematica(cola, "PECADOR: Quieto!", 2.5f);
+    encolarCinematica(cola, "PECADOR: Eso...", 2.5f);
+    encolarCinematica(cola, "PECADOR: Eres como yo, no es asi?", 2.5f);
+    encolarCinematica(cola, "PECADOR: Solo que despues de haber matado aun tiemblas...", 2.5f);
+    encolarCinematica(cola, "PECADOR: Relajate un poco, quieres?", 2.5f);
+    encolarCinematica(cola, "PECADOR: Apreciaria que te quedaras sentadito mientras termino con esto, claro...", 2.5f);
+    encolarCinematica(cola, "PECADOR: Pero seria mucho mas divertido verte pelear por tu vida!", 2.5f);
+    encolarCinematica(cola, "PECADOR: JAJAJAJAJAJAJAJAJAJAJAJAJAJAJAJAJAJA!", 2.5f);
 }
 
 int main(void)
@@ -162,7 +172,7 @@ int main(void)
 
     ListaItem inventario;
     iniListaItem(&inventario);
-    insertarItem(&inventario, 1, "Espada Corta", ITEM_ARMA_CORTA, 15.0f);
+    insertarItem(&inventario, 1, "Espada Corta", ITEM_ARMA_CORTA, 100.0f);
     insertarItem(&inventario, 2, "Pocion Chica", ITEM_POCION, 30.0f);
 
     ColaCinematica cinematica;
@@ -346,6 +356,9 @@ int main(void)
 
             case ESTADO_JUEGO:
             {
+                if (timerLoot > 0.0f)
+                    timerLoot -= dt;
+
                 // it moves
                 Vector3 dir = { 0.0f, 0.0f, 0.0f };
 
@@ -434,11 +447,10 @@ int main(void)
 
             case ESTADO_COMBATE:
             {
-                if (enemigoEnCombate != NULL)
+                if (enemigoEnCombate != NULL || peleandoConBoss)
                 {
                     float mitad = separaciones[distCombate] * 0.5f;
                     Vector3 posOponente = { arenaCentro.x, arenaCentro.y, arenaCentro.z - mitad };
-
                     if (peleandoConBoss)
                     {
                         jefe.pos = posOponente;
@@ -466,10 +478,20 @@ int main(void)
 
                                 if (tirada <= prob)
                                 {
-                                    enemigoEnCombate->vidaActual -= danioArma;
-                                    if (enemigoEnCombate->vidaActual < 0.0f) enemigoEnCombate->vidaActual = 0.0f;
-                                    snprintf(logCombate, sizeof(logCombate), "Golpe certero con %s! (-%.0f HP al enemigo)", 
-                                             armaEquipada ? armaEquipada->nombre : "Punios", danioArma);
+                                    if (peleandoConBoss)
+                                    {
+                                        jefe.vidaActual -= danioArma;
+                                        if (jefe.vidaActual < 0.0f) jefe.vidaActual = 0.0f;
+                                        snprintf(logCombate, sizeof(logCombate), "Golpe certero al Boss con %s! (-%.0f HP)",
+                                                armaEquipada ? armaEquipada->nombre : "Punios", danioArma);
+                                    }
+                                    else
+                                    {
+                                        enemigoEnCombate->vidaActual -= danioArma;
+                                        if (enemigoEnCombate->vidaActual < 0.0f) enemigoEnCombate->vidaActual = 0.0f;
+                                        snprintf(logCombate, sizeof(logCombate), "Golpe certero con %s! (-%.0f HP al enemigo)",
+                                                armaEquipada ? armaEquipada->nombre : "Punios", danioArma);
+                                    }
                                 }
                                 else
                                 {
@@ -574,11 +596,12 @@ int main(void)
                                     if (todosEnemigosMuertos(&enemigos))
                                     {
                                         inicializarBoss(&jefe, arenaCentro);
-                                        jefe.animActual = 0; // indice de animacion de entrada en boss.glb
+                                        jefe.pos = (Vector3){ 0.0f, 0.0f, 0.0f };
+                                        jefe.animActual = 1;
                                         frameBoss = 0;
 
                                         prepararCinematicaBoss(&cinematica);
-                                        tieneEscenaActiva = desencolar(&cinematica, &escenaActual);
+                                        tieneEscenaActiva = desencolarCinematica(&cinematica, &escenaActual);
 
                                         distCombate = DIST_MEDIA;
                                         popEstado(&estados);
@@ -613,39 +636,32 @@ int main(void)
 
                         case TURNO_ENEMIGO:
                         {
-                            int probEnemigo = calcularProbGolpe(enemigoEnCombate->tipoArma, distCombate);
-                            // IA VOID
-                            // si la probabilidad de pegar es menor a 50% intentara moverse
-                            if (probEnemigo < 50)
+                            TipoItem armaOponente = peleandoConBoss ? jefe.tipoArma : enemigoEnCombate->tipoArma;
+                            float danioOponente = peleandoConBoss ? jefe.danio : enemigoEnCombate->danio;
+                            int probEnemigo = calcularProbGolpe(armaOponente, distCombate);
+
+                            // el boss prioriza volver a media distancia
+                            if (peleandoConBoss && distCombate != DIST_MEDIA)
                             {
-                                if (enemigoEnCombate->tipoArma == ITEM_ARMA_CORTA && distCombate > DIST_CORTA)
+                                distCombate = DIST_MEDIA;
+                                snprintf(logCombate, sizeof(logCombate), "El Boss se reposiciona a media distancia.");
+                            }
+                            else if (!peleandoConBoss && probEnemigo < 50)  // si no IA VOID generico para los enemigos
+                            {
+                                if (armaOponente == ITEM_ARMA_CORTA && distCombate > DIST_CORTA)
                                 {
                                     distCombate = (DistanciaCombate)(distCombate - 1);
                                     snprintf(logCombate, sizeof(logCombate), "El pecador se abalanza hacia ti.");
                                 }
-                                else if (enemigoEnCombate->tipoArma == ITEM_ARMA_LARGA && distCombate < DIST_LARGA)
+                                else if (armaOponente == ITEM_ARMA_LARGA && distCombate < DIST_LARGA)
                                 {
                                     distCombate = (DistanciaCombate)(distCombate + 1);
                                     snprintf(logCombate, sizeof(logCombate), "El pecador huye de ti.");
                                 }
-                                else if (enemigoEnCombate->tipoArma == ITEM_ARMA_MEDIA && distCombate != DIST_MEDIA)
+                                else if (armaOponente == ITEM_ARMA_MEDIA && distCombate != DIST_MEDIA)
                                 {
                                     distCombate = DIST_MEDIA;
                                     snprintf(logCombate, sizeof(logCombate), "El pecador se mueve a una posicion mas favorable.");
-                                }
-                                else
-                                {
-                                    int tirada = GetRandomValue(1, 100);
-                                    if (tirada <= probEnemigo)
-                                    {
-                                        hpJugador -= enemigoEnCombate->danio;
-                                        if (hpJugador < 0.0f) hpJugador = 0.0f;
-                                        snprintf(logCombate, sizeof(logCombate), "El pecador te acierta! (-%.0f HP)", enemigoEnCombate->danio);
-                                    }
-                                    else
-                                    {
-                                        snprintf(logCombate, sizeof(logCombate), "Esquivaste el ataque del pecador!");
-                                    }
                                 }
                             }
                             else
@@ -653,15 +669,18 @@ int main(void)
                                 int tirada = GetRandomValue(1, 100);
                                 if (tirada <= probEnemigo)
                                 {
-                                    hpJugador -= enemigoEnCombate->danio;
+                                    hpJugador -= danioOponente;
                                     if (hpJugador < 0.0f) hpJugador = 0.0f;
-                                    snprintf(logCombate, sizeof(logCombate), "El pecador te golpea! (-%.0f HP)", enemigoEnCombate->danio);
+                                    snprintf(logCombate, sizeof(logCombate), "%s te golpea! (-%.0f HP)",
+                                             peleandoConBoss ? "El Boss" : "El pecador", danioOponente);
                                 }
                                 else
                                 {
-                                    snprintf(logCombate, sizeof(logCombate), "El pecador fallo su ataque!");
+                                    snprintf(logCombate, sizeof(logCombate), "%s fallo su ataque!",
+                                             peleandoConBoss ? "El Boss" : "El pecador");
                                 }
                             }
+
                             accionesRestantes--;
                             timerTurno = 1.1f;
                             faseCombate = TURNO_ESPERA_ENEMIGO;
@@ -695,26 +714,28 @@ int main(void)
             case ESTADO_CINEMATICA:
             {
                 float mitad = separaciones[DIST_MEDIA] * 0.5f;
-                jefe.pos = (Vector3){ arenaCentro.x, arenaCentro.y, arenaCentro.z - mitad };
+
+                jefe.pos = (Vector3){ 0.0f, 0.0f, 0.0f };
                 jefe.rotY = 0.0f;
 
                 camara.position = (Vector3){ arenaCentro.x, arenaCentro.y + alturaOjos, arenaCentro.z + mitad };
-                camara.target   = (Vector3){ jefe.pos.x, jefe.pos.y + alturaPechoEnemigo, jefe.pos.z };
-
-                if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE))
+                camara.target   = (Vector3){ arenaCentro.x, arenaCentro.y + alturaPechoEnemigo, arenaCentro.z - mitad };
+                if (tieneEscenaActiva)
+                    escenaActual.duracion -= dt;
+                if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) || (tieneEscenaActiva && escenaActual.duracion <= 0.0f))
                 {
-                    if (!colaVacia(&cinematica))
+                    tieneEscenaActiva = desencolarCinematica(&cinematica, &escenaActual);
+                    if (!tieneEscenaActiva)
                     {
-                        tieneEscenaActiva = desencolar(&cinematica, &escenaActual);
-                    }
-                    else
-                    {
-                        tieneEscenaActiva = false;
                         peleandoConBoss = true;
+                        if (animBoss > 1)
+                            jefe.animActual = 0;    // espero este sea el de ataque
+                        frameBoss = 0;
+
                         distCombate = DIST_MEDIA;
                         faseCombate = TURNO_JUGADOR;
                         accionesRestantes = maxAccionesTurno;
-                        snprintf(logCombate, sizeof(logCombate), "El ultimo pecador yace frente a ti! Tienes %d acciones.", accionesRestantes);
+                        snprintf(logCombate, sizeof(logCombate), "El ultimo pecador yace frente a ti... Tienes %d acciones.", accionesRestantes);
 
                         alphaFade = 1.0f;
                         popEstado(&estados);
@@ -727,7 +748,27 @@ int main(void)
             {
                 if (IsKeyPressed(KEY_ENTER))
                 {
+                    peleandoConBoss = false;
                     enemigoEnCombate = NULL;
+                    inicializarBoss(&jefe, arenaCentro);
+                    siguienteIdItem = 3;
+                    timerLoot = 0.0f;
+                    animJugador = 2;
+                    reiniciarPartida(&inventario, &armaEquipada, &enemigos, &posJugador, &rotJugador, &hpJugador, hpMaxJugador);
+                    vaciarPila(&estados);
+                    pushEstado(&estados, ESTADO_MENU);
+                }
+            } break;
+
+            case ESTADO_VICTORIA:
+            {
+                if (IsKeyPressed(KEY_ENTER))
+                {
+                    peleandoConBoss = false;
+                    enemigoEnCombate = NULL;
+                    inicializarBoss(&jefe, arenaCentro);
+                    siguienteIdItem = 3;
+                    timerLoot = 0.0f;
                     animJugador = 2;
                     reiniciarPartida(&inventario, &armaEquipada, &enemigos, &posJugador, &rotJugador, &hpJugador, hpMaxJugador);
                     vaciarPila(&estados);
@@ -750,23 +791,36 @@ int main(void)
             DrawText("Presiona ENTER para comenzar", 450, 340, 24, LIGHTGRAY);
             DrawText("Controles: WASD / Flechas para moverte | P para pausar", 360, 620, 20, GRAY);
         }
-        else if(estadoActual == ESTADO_JUEGO || estadoActual == ESTADO_PAUSA || estadoActual == ESTADO_COMBATE)
+        else if(estadoActual == ESTADO_JUEGO || estadoActual == ESTADO_PAUSA || estadoActual == ESTADO_COMBATE || estadoActual == ESTADO_CINEMATICA)
         {
             BeginMode3D(camara);
                 DrawModel(mapa, (Vector3){ 0.0f, 0.0f, 0.0f }, 1.0f, WHITE);
 
                 // jugador
-                if (estadoActual != ESTADO_COMBATE)
+                if (estadoActual != ESTADO_COMBATE && estadoActual != ESTADO_CINEMATICA)
                 {
                     if(animsCaballero != NULL && animCab > 0)
                         UpdateModelAnimation(caballero, animsCaballero[animJugador], frameJugador);
                     DrawModelEx(caballero, posJugador, (Vector3){ 0.0f, 1.0f, 0.0f }, rotJugador, (Vector3){ 1.0f, 1.0f, 1.0f }, WHITE);
                 }
 
+                // boss
+                if (estadoActual == ESTADO_CINEMATICA || (estadoActual == ESTADO_COMBATE && peleandoConBoss))
+                {
+                    if (animsBoss != NULL && animBoss > 0)
+                    {
+                        jefe.frameActual = frameBoss % animsBoss[jefe.animActual].keyframeCount;
+                        UpdateModelAnimation(boss, animsBoss[jefe.animActual], jefe.frameActual);
+                    }
+                    DrawModelEx(boss, jefe.pos, (Vector3){ 0.0f, 1.0f, 0.0f }, jefe.rotY, (Vector3){ 1.0f, 1.0f, 1.0f }, WHITE);
+                }
+
                 // los malos
                 for (Enemigo* e = enemigos.cabeza; e != NULL; e = e->sig)
                 {
-                    if (estadoActual == ESTADO_COMBATE && e != enemigoEnCombate)
+                    if (estadoActual == ESTADO_CINEMATICA)
+                        continue;
+                    if (estadoActual == ESTADO_COMBATE && (peleandoConBoss || e != enemigoEnCombate))
                         continue;
 
                     if (animsCaballero != NULL && animCab > 0)
@@ -792,29 +846,65 @@ int main(void)
                 }
             EndMode3D();
 
-            if(estadoActual == ESTADO_COMBATE && enemigoEnCombate != NULL)
+            if (estadoActual == ESTADO_PAUSA)
+            {
+                DrawRectangle(0, 0, 1280, 720, Fade(BLACK, 0.6f));
+                DrawText("PAUSA - Presiona P para volver", 430, 340, 26, RAYWHITE);
+            }
+            else if (estadoActual == ESTADO_JUEGO && timerLoot > 0.0f)
+            {
+                DrawRectangle(340, 30, 600, 50, Fade(BLACK, 0.75f));
+                DrawText(mensajeLoot, 375, 45, 22, GOLD);
+            }
+            else if (estadoActual == ESTADO_CINEMATICA)
+            {
+                DrawRectangle(0, 520, 1280, 200, Fade(BLACK, 0.85f));
+                if (tieneEscenaActiva)
+                {
+                    DrawText(escenaActual.subtitulo, 60, 560, 26, RAYWHITE);
+                }
+                DrawText("[ESPACIO] Siguiente dialogo   |   [ENTER] Saltar cinematica", 620, 665, 20, GOLD);
+            }
+            else if (estadoActual == ESTADO_COMBATE && (enemigoEnCombate != NULL || peleandoConBoss))
             {
                 const char* textoDist = (distCombate == DIST_CORTA) ? "CORTA" :
                                         (distCombate == DIST_MEDIA) ? "MEDIA" : "LARGA";
                 TipoItem tipoArma = armaEquipada ? armaEquipada->tipo : ITEM_ARMA_CORTA;
                 int probActual = calcularProbGolpe(tipoArma, distCombate);
 
-                // panel superior, estado del enemigo y distancia
                 DrawRectangle(0, 0, 1280, 75, Fade(BLACK, 0.75f));
-                DrawText(TextFormat("ENEMIGO #%d   |   HP: %.0f / %.0f   |   DISTANCIA: %s",
-                        enemigoEnCombate->enemigoID, enemigoEnCombate->vidaActual, enemigoEnCombate->vidaMaxima, textoDist),
-                        40, 24, 24, RED);
+                if (peleandoConBoss)
+                {
+                    DrawText(TextFormat("BOSS   |   HP: %.0f / %.0f   |   DISTANCIA: %s",
+                            jefe.vidaActual, jefe.vidaMaxima, textoDist), 40, 24, 24, PURPLE);
+                }
+                else
+                {
+                    DrawText(TextFormat("ENEMIGO #%d   |   HP: %.0f / %.0f   |   DISTANCIA: %s",
+                            enemigoEnCombate->enemigoID, enemigoEnCombate->vidaActual, enemigoEnCombate->vidaMaxima, textoDist),
+                            40, 24, 24, RED);
+                }
 
-                // panel inferior, log, vida, acciones y menu
                 DrawRectangle(0, 500, 1280, 220, Fade(BLACK, 0.85f));
                 DrawText(logCombate, 40, 518, 24, GOLD);
 
-                DrawText(TextFormat("TU HP: %.0f / %.0f   |   ARMA: %s (%d%%)   |   ACCIONES: %d / %d",
-                        hpJugador, hpMaxJugador,
-                        armaEquipada ? armaEquipada->nombre : "Ninguna",
-                        probActual,
-                        accionesRestantes, maxAccionesTurno),
-                        40, 560, 22, RAYWHITE);
+                if (faseCombate == TURNO_JUGADOR || faseCombate == TURNO_ESPERA_JUGADOR)
+                {
+                    DrawText(TextFormat("TU HP: %.0f / %.0f   |   ARMA: %s (%d%%)   |   ACCIONES: %d / %d",
+                            hpJugador, hpMaxJugador,
+                            armaEquipada ? armaEquipada->nombre : "Ninguna",
+                            probActual, accionesRestantes, maxAccionesTurno),
+                            40, 560, 22, RAYWHITE);
+                }
+                else
+                {
+                    int maxOponente = peleandoConBoss ? maxAccionesBoss : maxAccionesTurno;
+                    DrawText(TextFormat("TU HP: %.0f / %.0f   |   TURNO DE %s (ACCIONES: %d / %d)",
+                            hpJugador, hpMaxJugador,
+                            peleandoConBoss ? "EL BOSS" : "EL PECADOR",
+                            accionesRestantes, maxOponente),
+                            40, 560, 22, ORANGE);
+                }
 
                 if (faseCombate == TURNO_JUGADOR)
                 {
@@ -825,11 +915,18 @@ int main(void)
                     DrawText("Ejecutando turno...", 40, 615, 21, GRAY);
                 }
             }
-            else if(estadoActual == ESTADO_PAUSA)
-            {
-                DrawRectangle(0, 0, 1280, 720, Fade(BLACK, 0.6f));
-                DrawText("PAUSA - Presiona P para volver", 430, 340, 26, RAYWHITE);
-            }
+        }
+        else if (estadoActual == ESTADO_DERROTA)
+        {
+            DrawText("HAS CAIDO EN PENITENCIA", 360, 260, 42, RED);
+            DrawText("Tu alma no soporto el castigo...", 430, 325, 24, RAYWHITE);
+            DrawText("Presiona ENTER para volver al menu", 430, 390, 22, LIGHTGRAY);
+        }
+        else if (estadoActual == ESTADO_VICTORIA)
+        {
+            DrawText("PERDON CONSEGUIDO", 380, 260, 42, GOLD);
+            DrawText("Has salido victorioso de la noche de la penitencia...", 330, 325, 24, RAYWHITE);
+            DrawText("Presiona ENTER para volver al menu", 430, 390, 22, LIGHTGRAY);
         }
         if (alphaFade > 0.0f)
         {
