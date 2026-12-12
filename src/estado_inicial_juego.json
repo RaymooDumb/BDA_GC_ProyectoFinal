@@ -1,0 +1,39 @@
+{
+    "jugador_id": "PLY_003",
+    "jugador": "JUGADOR_PRUEBA_CRUD",
+    "nivel": 1,
+    "stats": {
+        "hp_max": 180,
+        "velocidad": 15,
+        "defensa_base": 10
+    },
+    "arma_equipada": {
+        "item_id": "WPN_ARCO_01",
+        "nombre": "Arco",
+        "tipo": "arma",
+        "rareza": "raro",
+        "danio_base": 20,
+        "probabilidad_rango": {
+            "cerca": 0.0,
+            "medio": 0.4,
+            "lejos": 0.88
+        },
+        "efecto": null
+    },
+    "boss": {
+        "enemigo_id": "BOSS_FASE3",
+        "arma_equipada": {
+            "item_id": "WPN_ESPADA_01",
+            "nombre": "Espada",
+            "tipo": "arma",
+            "rareza": "raro",
+            "danio_base": 25,
+            "probabilidad_rango": {
+                "cerca": 0.35,
+                "medio": 0.85,
+                "lejos": 0.0
+            },
+            "efecto": null
+        }
+    }
+}
