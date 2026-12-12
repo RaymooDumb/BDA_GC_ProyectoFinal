@@ -1,0 +1,107 @@
+[
+    {
+        "combate_id": "CMB_001",
+        "fecha": "2026-12-12T15:23:43.000000+00:00",
+        "jugador_id": "PLY_001",
+        "enemigo_id": "BOSS_FASE3",
+        "ganador": "heroe",
+        "turnos": [
+            {
+                "turno": 1,
+                "atacante": "PLY_001",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "lejos",
+                "danio_realizado": 0,
+                "acerto": false
+            },
+            {
+                "turno": 2,
+                "atacante": "BOSS_FASE3",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
+                "danio_realizado": 15,
+                "acerto": true
+            },
+            {
+                "turno": 3,
+                "atacante": "BOSS_FASE3",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
+                "danio_realizado": 15,
+                "acerto": true
+            },
+            {
+                "turno": 4,
+                "atacante": "PLY_001",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
+                "danio_realizado": 30,
+                "acerto": true
+            },
+            {
+                "turno": 5,
+                "atacante": "PLY_001",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
+                "danio_realizado": 30,
+                "acerto": true
+            },
+            {
+                "turno": 6,
+                "atacante": "BOSS_FASE3",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
+                "danio_realizado": 0,
+                "acerto": false
+            },
+            {
+                "turno": 7,
+                "atacante": "BOSS_FASE3",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
+                "danio_realizado": 15,
+                "acerto": true
+            },
+            {
+                "turno": 8,
+                "atacante": "BOSS_FASE3",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
+                "danio_realizado": 15,
+                "acerto": true
+            },
+            {
+                "turno": 9,
+                "atacante": "PLY_001",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "cerca",
+                "danio_realizado": 30,
+                "acerto": true
+            },
+            {
+                "turno": 10,
+                "atacante": "BOSS_FASE3",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
+                "danio_realizado": 15,
+                "acerto": true
+            },
+            {
+                "turno": 11,
+                "atacante": "BOSS_FASE3",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "medio",
+                "danio_realizado": 15,
+                "acerto": true
+            },
+            {
+                "turno": 12,
+                "atacante": "PLY_001",
+                "item_usado_id": "WPN_ESPADA_01",
+                "distancia": "cerca",
+                "danio_realizado": 30,
+                "acerto": true
+            }
+        ]
+    }
+]
